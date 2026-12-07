@@ -1,0 +1,613 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wedding Invitation — RONI & Misty</title>
+  <style>
+    :root {
+      --bg1: #fff0f5;
+      --bg2: #ffe4ec;
+      --accent: #e11d48;
+      --accent2: #f59e0b;
+      --text: #1f2937;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2));
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 450px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-radius: 26px;
+      padding: 24px 20px;
+      box-shadow: 0 22px 55px rgba(225, 29, 72, 0.16);
+      position: relative;
+      z-index: 10;
+      min-height: 540px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.4s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .envelope-box {
+      text-align: center;
+      padding: 18px 0;
+    }
+
+    .envelope {
+      width: 215px;
+      height: 142px;
+      margin: 24px auto;
+      background: linear-gradient(145deg, #fb7185, #e11d48);
+      border-radius: 14px;
+      position: relative;
+      cursor: pointer;
+      box-shadow: 0 12px 26px rgba(225, 29, 72, 0.28);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      transition: transform 0.25s ease;
+    }
+
+    .envelope:hover {
+      transform: scale(1.04);
+    }
+
+    .envelope::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      border-left: 107.5px solid transparent;
+      border-right: 107.5px solid transparent;
+      border-top: 72px solid rgba(255, 255, 255, 0.28);
+      border-radius: 14px 14px 0 0;
+    }
+
+    .drop-title {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 14px 0 18px;
+      min-height: 44px;
+    }
+
+    .drop-word {
+      display: inline-block;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--accent);
+      opacity: 0;
+      transform: translateY(-45px);
+      animation: dropDown 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes dropDown {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px 18px;
+      border: none;
+      border-radius: 14px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s ease, opacity 0.2s ease;
+      margin-top: 10px;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f43f5e, #e11d48);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(225, 29, 72, 0.25);
+    }
+
+    .btn-secondary {
+      background: #fff1f2;
+      color: #be123c;
+      border: 1.5px solid #fda4af;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #f59e0b, #d97706);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(217, 119, 6, 0.25);
+    }
+
+    .runaway-area {
+      position: relative;
+      height: 120px;
+      margin-top: 10px;
+      border-radius: 16px;
+      background: #fff8fa;
+      border: 1px dashed #fda4af;
+      overflow: hidden;
+    }
+
+    #runawayBtn {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: auto;
+      max-width: 92%;
+      padding: 10px 14px;
+      font-size: 13px;
+      margin-top: 0;
+      transition: left 0.12s ease, top 0.12s ease, transform 0.12s ease;
+    }
+
+    .badge {
+      display: inline-block;
+      background: #ffe4e6;
+      color: #be123c;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    h2 {
+      font-size: 22px;
+      margin-bottom: 8px;
+      color: #881337;
+    }
+
+    p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #374151;
+      margin-bottom: 12px;
+    }
+
+    .stage-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border: 2px solid #fbbf24;
+      border-radius: 20px;
+      padding: 18px 14px;
+      text-align: center;
+      margin: 12px 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Haldi yellow splash animation */
+    .haldi-drop {
+      position: fixed;
+      top: -24px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fde047, #eab308);
+      pointer-events: none;
+      z-index: 45;
+      animation: haldiFall linear forwards;
+    }
+
+    @keyframes haldiFall {
+      0% {
+        transform: translateY(0) scale(0.9);
+        opacity: 0.95;
+      }
+      100% {
+        transform: translateY(105vh) scale(1.25);
+        opacity: 0;
+      }
+    }
+
+    /* Ring Ceremony Cat Animation */
+    .ring-stage {
+      height: 170px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 24px;
+      position: relative;
+      margin: 8px 0 12px;
+      background: #fff7ed;
+      border-radius: 18px;
+      border: 1.5px dashed #f59e0b;
+    }
+
+    .cat-giver,
+    .cat-receiver {
+      font-size: 56px;
+      position: relative;
+      display: inline-block;
+    }
+
+    .cat-giver {
+      animation: catReach 2s ease-in-out infinite;
+    }
+
+    .cat-receiver {
+      animation: catBob 2s ease-in-out infinite;
+    }
+
+    .flying-ring {
+      position: absolute;
+      font-size: 28px;
+      top: -35px;
+      left: 50%;
+      transform: translateX(-50%);
+      animation: ringDropAndSlide 2.2s ease-in-out infinite;
+    }
+
+    @keyframes ringDropAndSlide {
+      0% {
+        top: -40px;
+        left: 25%;
+        transform: scale(0.8) rotate(0deg);
+        opacity: 1;
+      }
+      45% {
+        top: 62px;
+        left: 38%;
+        transform: scale(1.1) rotate(180deg);
+        opacity: 1;
+      }
+      85% {
+        top: 66px;
+        left: 62%;
+        transform: scale(1.2) rotate(360deg);
+        opacity: 1;
+      }
+      100% {
+        top: 66px;
+        left: 65%;
+        transform: scale(1.15) rotate(360deg);
+        opacity: 0.85;
+      }
+    }
+
+    @keyframes catReach {
+      0%, 100% { transform: translateX(0) rotate(0deg); }
+      50% { transform: translateX(8px) rotate(6deg); }
+    }
+
+    @keyframes catBob {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-5px) scale(1.05); }
+    }
+
+    a.map-link {
+      display: block;
+      text-align: center;
+      text-decoration: none;
+      background: #ecfdf5;
+      color: #047857;
+      border: 1.5px solid #6ee7b7;
+      padding: 12px;
+      border-radius: 14px;
+      font-weight: 700;
+      margin: 10px 0;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-size: 12px;
+      color: #6b7280;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+
+  <div class="container">
+    <!-- Step 1: Envelope -->
+    <div id="step1" class="screen active">
+      <div class="envelope-box">
+        <span class="badge">💌 WEDDING INVITATION</span>
+        <h2>You got an invitation from RONI</h2>
+        <p><strong>RONI</strong> और <strong>Misty</strong> की शादी के खास न्योते के लिए लिफ़ाफ़े पर क्लिक करें ✨</p>
+        <div class="envelope" onclick="openEnvelope()">Tap to Open 💌</div>
+      </div>
+    </div>
+
+    <!-- Step 2: Drop words + I am Interested -->
+    <div id="step2" class="screen">
+      <span class="badge">🎉 SPECIAL INVITE</span>
+      <div id="dropWords" class="drop-title"></div>
+      <p><strong>RONI</strong> के भाई की शादी और <strong>Misty</strong> के साथ इस खूबसूरत सफर में आपका स्वागत है।</p>
+      <button class="btn btn-primary" onclick="goTo('step3')">I am Interested 💖</button>
+    </div>
+
+    <!-- Step 3: Yes / Runaway No -->
+    <div id="step3" class="screen">
+      <span class="badge">🗓️ RSVP</span>
+      <h2>क्या आप शादी में आ पाएंगे?</h2>
+      <p>अपना जवाब चुनें:</p>
+
+      <button class="btn btn-primary" onclick="acceptInvite()">
+        हाँ, मेरे लिए आना पॉसिबल होगा — मैं ज़रूर आऊँगा! 🥳
+      </button>
+
+      <div class="runaway-area" id="runawayBox">
+        <button id="runawayBtn" class="btn btn-secondary">
+          नहीं, मेरे लिए आना पॉसिबल नहीं होगा 😅
+        </button>
+      </div>
+    </div>
+
+    <!-- Step 4: Wedding Place + Google Maps -->
+    <div id="step4" class="screen">
+      <span class="badge">📍 WEDDING VENUE</span>
+      <h2>You are invited for the wedding!</h2>
+      <p><strong>The wedding place is that:</strong> नीचे दिए गए Google Maps लिंक से आप शादी की सही लोकेशन देख सकते हैं।</p>
+
+      <a class="map-link" href="https://maps.app.goo.gl/qcmP6Fb33oPHh6Ym7" target="_blank" rel="noopener noreferrer">
+        🗺️ Open Wedding Location on Google Maps
+      </a>
+
+      <button class="btn btn-primary" onclick="startHaldi()">
+        Okay — आगे की रस्में देखें 🌼
+      </button>
+    </div>
+
+    <!-- Step 5: Haldi Ceremony -->
+    <div id="step5" class="screen">
+      <span class="badge">🌼 HALDI CEREMONY</span>
+      <h2>हल्दी की रस्म — RONI & Misty</h2>
+      <div class="stage-box">
+        <div style="font-size:44px; margin-bottom:6px;">💛🔫🌼</div>
+        <strong>पीली हल्दी की मस्ती!</strong>
+        <p style="font-size:13px; margin:6px 0 0;">
+          ऊपर से हल्दी और येलो कलर की बौछार हो रही है! (यहाँ आप फोटो भी जोड़ सकते हैं।)
+        </p>
+      </div>
+      <p>हल्दी, फूल और ढेर सारी खुशियाँ — इस रंगीन शाम में ज़रूर आइएगा!</p>
+      <button class="btn btn-gold" onclick="startRingCeremony()">
+        Ring Ceremony देखें 💍
+      </button>
+    </div>
+
+    <!-- Step 6: Ring Ceremony (Cat Ring Animation) -->
+    <div id="step6" class="screen">
+      <span class="badge">💍 RING CEREMONY</span>
+      <h2>Ring Ceremony — RONI & Misty</h2>
+      <div class="ring-stage">
+        <div class="flying-ring">💍</div>
+        <span class="cat-giver" title="Giver Cat">🐱</span>
+        <span class="cat-receiver" title="Receiver Cat">😻</span>
+      </div>
+      <p>ऊपर से रिंग आकर एक बिल्ली दूसरी बिल्ली को रिंग पहना रही है — प्यार भरा यह खास पल मिस मत कीजिएगा! 💎</p>
+      <button class="btn btn-primary" onclick="startReception()">
+        Grand Reception देखें 🎆
+      </button>
+    </div>
+
+    <!-- Step 7: Grand Reception + Sky Fireworks -->
+    <div id="step7" class="screen">
+      <span class="badge">🎆 GRAND RECEPTION</span>
+      <h2>Grand Reception — RONI & Misty</h2>
+      <p>आसमान में चमकते पटाखों और रोशनी के साथ रिसेप्शन का शानदार जश्न — आपका आना इस शाम को यादगार बना देगा! ✨🎇</p>
+      <div class="stage-box">
+        <div style="font-size:42px; margin-bottom:6px;">🎇🥂🎊</div>
+        <strong>Sky Fireworks Celebration</strong>
+        <p style="font-size:13px; margin:6px 0 0;">
+          पूरे आसमान और स्क्रीन पर रंग-बिरंगे पटाखे फूट रहे हैं!
+        </p>
+      </div>
+      <button class="btn btn-secondary" onclick="location.reload()">
+        फिर से शुरू करें 🔁
+      </button>
+    </div>
+
+    <div class="footer-note">Made with ❤️ for RONI & Misty's Celebration</div>
+  </div>
+
+  <script>
+    let haldiInterval = null;
+
+    function goTo(id) {
+      document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
+
+    function openEnvelope() {
+      goTo("step2");
+      const words = ["You", "Are", "Invited", "🎉"];
+      const box = document.getElementById("dropWords");
+      box.innerHTML = "";
+      words.forEach((w, idx) => {
+        const span = document.createElement("span");
+        span.className = "drop-word";
+        span.textContent = w;
+        span.style.animationDelay = `${idx * 0.14}s`;
+        box.appendChild(span);
+      });
+    }
+
+    // Runaway "No" button
+    const runawayBtn = document.getElementById("runawayBtn");
+    const runawayBox = document.getElementById("runawayBox");
+
+    function moveButtonAway() {
+      const maxX = Math.max(10, runawayBox.clientWidth - runawayBtn.offsetWidth - 10);
+      const maxY = Math.max(10, runawayBox.clientHeight - runawayBtn.offsetHeight - 10);
+      const randX = Math.floor(Math.random() * maxX);
+      const randY = Math.floor(Math.random() * maxY);
+      runawayBtn.style.left = `${randX}px`;
+      runawayBtn.style.top = `${randY}px`;
+      runawayBtn.style.transform = "none";
+    }
+
+    runawayBtn.addEventListener("mouseenter", moveButtonAway);
+    runawayBtn.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveButtonAway();
+    });
+    runawayBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveButtonAway();
+    });
+
+    function acceptInvite() {
+      launchBurstConfetti();
+      goTo("step4");
+    }
+
+    // Haldi yellow splash
+    function spawnHaldiBatch(count = 16) {
+      for (let i = 0; i < count; i++) {
+        const drop = document.createElement("div");
+        drop.className = "haldi-drop";
+        const size = 12 + Math.random() * 16;
+        drop.style.width = `${size}px`;
+        drop.style.height = `${size}px`;
+        drop.style.left = `${Math.random() * 96}vw`;
+        const duration = 1.6 + Math.random() * 1.4;
+        drop.style.animationDuration = `${duration}s`;
+        document.body.appendChild(drop);
+        setTimeout(() => drop.remove(), (duration + 0.5) * 1000);
+      }
+    }
+
+    function startHaldi() {
+      goTo("step5");
+      spawnHaldiBatch(24);
+      clearInterval(haldiInterval);
+      haldiInterval = setInterval(() => {
+        if (document.getElementById("step5").classList.contains("active")) {
+          spawnHaldiBatch(10);
+        }
+      }, 1200);
+    }
+
+    function startRingCeremony() {
+      clearInterval(haldiInterval);
+      goTo("step6");
+    }
+
+    // Sky Fireworks on Canvas
+    const canvas = document.getElementById("fxCanvas");
+    const ctx = canvas.getContext("2d");
+    let particles = [];
+    let fireworksActive = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resizeCanvas);
+    resizeCanvas();
+
+    function createFirework(x, y, count = 52) {
+      const colors = ["#ff3b6b", "#ffb703", "#38bdf8", "#a855f7", "#22c55e", "#fb7185", "#fde047"];
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.25;
+        const speed = 2.0 + Math.random() * 5.0;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          alpha: 1,
+          decay: 0.013 + Math.random() * 0.014,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          size: 2.5 + Math.random() * 2.8
+        });
+      }
+    }
+
+    function launchBurstConfetti() {
+      createFirework(window.innerWidth * 0.5, window.innerHeight * 0.35, 50);
+    }
+
+    function startReception() {
+      goTo("step7");
+      fireworksActive = true;
+      createFirework(window.innerWidth * 0.28, window.innerHeight * 0.25, 60);
+      setTimeout(() => {
+        createFirework(window.innerWidth * 0.72, window.innerHeight * 0.22, 60);
+      }, 400);
+    }
+
+    setInterval(() => {
+      if (fireworksActive) {
+        createFirework(
+          window.innerWidth * (0.15 + Math.random() * 0.7),
+          window.innerHeight * (0.12 + Math.random() * 0.35),
+          52
+        );
+      }
+    }, 950);
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      particles = particles.filter((p) => p.alpha > 0.02);
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.055;
+        p.alpha -= p.decay;
+
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.alpha);
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
